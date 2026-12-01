@@ -331,7 +331,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#our-hpc-h4h" id="toc-our-hpc-h4h" class="nav-link" data-scroll-target="#our-hpc-h4h"><span class="header-section-number">13.2</span> Our HPC (H4H)</a></li>
   <li><a href="#local-devices" id="toc-local-devices" class="nav-link" data-scroll-target="#local-devices"><span class="header-section-number">13.3</span> Local Devices</a>
   <ul class="collapse">
-  <li><a href="#running-apptainer-on-macos-with-apple-silicon-m-chip" id="toc-running-apptainer-on-macos-with-apple-silicon-m-chip" class="nav-link" data-scroll-target="#running-apptainer-on-macos-with-apple-silicon-m-chip"><span class="header-section-number">13.3.1</span> Running apptainer on MacOS with Apple Silicon (M-chip)</a></li>
+  <li><a href="#running-apptainer-on-macos-with-apple-silicon-m-chip-through-container" id="toc-running-apptainer-on-macos-with-apple-silicon-m-chip-through-container" class="nav-link" data-scroll-target="#running-apptainer-on-macos-with-apple-silicon-m-chip-through-container"><span class="header-section-number">13.3.1</span> Running apptainer on MacOS with Apple Silicon (M-chip) through <code>container</code></a></li>
+  <li><a href="#running-apptainer-on-macos-with-apple-silicon-m-chip-through-lima" id="toc-running-apptainer-on-macos-with-apple-silicon-m-chip-through-lima" class="nav-link" data-scroll-target="#running-apptainer-on-macos-with-apple-silicon-m-chip-through-lima"><span class="header-section-number">13.3.2</span> Running apptainer on MacOS with Apple Silicon (M-chip) through <code>lima</code></a></li>
   </ul></li>
   <li><a href="#creating-containers" id="toc-creating-containers" class="nav-link" data-scroll-target="#creating-containers"><span class="header-section-number">13.4</span> Creating Containers</a>
   <ul class="collapse">
@@ -401,8 +402,9 @@ module load singularity
 </section>
 <section id="local-devices" class="level2" data-number="13.3">
 <h2 data-number="13.3" class="anchored" data-anchor-id="local-devices"><span class="header-section-number">13.3</span> Local Devices</h2>
-<section id="running-apptainer-on-macos-with-apple-silicon-m-chip" class="level3" data-number="13.3.1">
-<h3 data-number="13.3.1" class="anchored" data-anchor-id="running-apptainer-on-macos-with-apple-silicon-m-chip"><span class="header-section-number">13.3.1</span> Running apptainer on MacOS with Apple Silicon (M-chip)</h3>
+<p>In the sections below, two ways to install apptainer on MacOS are highlighted. However, you can find Apptainer’s official guide here for installation: <a href="https://apptainer.org/docs/admin/main/installation.html#" class="uri">https://apptainer.org/docs/admin/main/installation.html#</a>.</p>
+<section id="running-apptainer-on-macos-with-apple-silicon-m-chip-through-container" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="running-apptainer-on-macos-with-apple-silicon-m-chip-through-container"><span class="header-section-number">13.3.1</span> Running apptainer on MacOS with Apple Silicon (M-chip) through <code>container</code></h3>
 <p>Ref: <a href="https://apptainer.org/docs/admin/main/installation.html#apple-container">apptainer.org/docs/admin/main/installation.html#apple-container</a></p>
 <section id="download-apple-container" class="level4" data-number="13.3.1.1">
 <h4 data-number="13.3.1.1" class="anchored" data-anchor-id="download-apple-container"><span class="header-section-number">13.3.1.1</span> Download Apple container</h4>
@@ -504,6 +506,15 @@ apptainer run test.sif
 # apptainer run --cleanenv base.sif</code></pre>
 </section>
 </section>
+<section id="running-apptainer-on-macos-with-apple-silicon-m-chip-through-lima" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="running-apptainer-on-macos-with-apple-silicon-m-chip-through-lima"><span class="header-section-number">13.3.2</span> Running apptainer on MacOS with Apple Silicon (M-chip) through <code>lima</code></h3>
+<p><a href="https://clange.ch/posts/apptainer-on-mac/#apptainer-through-lima" class="uri">https://clange.ch/posts/apptainer-on-mac/#apptainer-through-lima</a></p>
+<pre><code>brew install lima
+limactl start template://apptainer --cpus 4 --memory 8 --vm-type=vz --rosetta
+limactl delete apptainer
+
+alias apptainer="limactl shell apptainer apptainer"</code></pre>
+</section>
 </section>
 <section id="creating-containers" class="level2" data-number="13.4">
 <h2 data-number="13.4" class="anchored" data-anchor-id="creating-containers"><span class="header-section-number">13.4</span> Creating Containers</h2>
@@ -536,14 +547,14 @@ From: mambaorg/micromamba:ubuntu22.04
 <pre class="shell"><code>
 apptainer build --arch amd64 tutorial_conda.sif tutorial_conda.def</code></pre>
 <p>Instead of specifying the required packages explicitly, you can use a regular conda environment yml file, e.g.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> base</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">channels</span><span class="kw">:</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> conda-forge</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> bioconda</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-base=4.3.3</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-seurat=4.4.0</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-pak</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode yml code-with-copy"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> base</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">channels</span><span class="kw">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> conda-forge</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> bioconda</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-base=4.3.3</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-seurat=4.4.0</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> r-pak</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then your new definition file becomes:</p>
 <pre><code>Bootstrap: docker
 From: mambaorg/micromamba:ubuntu22.04

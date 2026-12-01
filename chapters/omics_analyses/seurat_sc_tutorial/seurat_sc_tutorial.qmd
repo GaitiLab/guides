@@ -22,7 +22,7 @@ The data is of scRNA-seq data from a study of hematopoietic bone marrow cells fr
 
 To begin, we will load the necessary libraries and set up the environment for our analysis. Please make sure you have the following packages installed: `Seurat`, `SeuratObject`, `Matrix`, `readr`, `dplyr`, `sctransform`, `usethis`, `stringr`, `networkD3`, `devtools`, `BiocManager` from CRAN, `DropletUtils`, `biomaRt`, `SingleR`, `celldex`, `scater` from Bioconductor, and `singleCellNet` from their Git repo. If you are running this tutorial on a Mac, please make sure that you have Xcode installed, as some of the packages require compilation. You can install Xcode from the App Store or by running `xcode-select --install` in the terminal.
 
-To make sure you have all the necessary packages installed, you can run the following code OR you can use the [Dockerfile](chapters/omics_analyses/seurat_sc_tutorial/Dockerfile) provided to build the environment needed. We recommend to use the Dockerfile, as the manual R installation of the packages can result in errors depending on your system configuration.
+To make sure you have all the necessary packages installed, you can run the following code OR you can use the [Dockerfile](https://github.com/GaitiLab/guides/blob/main/chapters/omics_analyses/seurat_sc_tutorial/Dockerfile) provided to build the environment needed. We recommend to use the Dockerfile, as the manual R installation of the packages can result in errors depending on your system configuration.
 
 ```{r wd, include=FALSE}
 library(knitr)
