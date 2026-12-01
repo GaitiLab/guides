@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.20">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-01">
+
+<title>15&nbsp; Gaiti Lab tutorial: Analysing single-cell data using Seurat – Gaiti Lab Guides</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../chapters/omics_analyses/overview.html" rel="prev">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-17888a1159294d3eb470f19f6f52f5a5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-fe40a042cc363690cb6c998954f48262.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script defer="" data-domain="style.tidyverse.org" src="https://plausible.io/js/script.js"></script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../chapters/omics_analyses/overview.html">Omics Analyses</a></li><li class="breadcrumb-item"><a href="../../../chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Gaiti Lab tutorial: Analysing single-cell data using Seurat</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../../">Gaiti Lab Guides</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/GaitiLab/guides/" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Setup</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/setup/comp_bio_stack.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">CompBio Stack</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/setup/setup_vs_code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Visual Studio Code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Files &amp; Directories</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/files_and_directories/files.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Files</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Coding in R</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/coding_in_r/syntax.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Syntax</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/coding_in_r/functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Functions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/coding_in_r/pipes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Pipes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/coding_in_r/ggplot2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">ggplot2</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Developing R Packages</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/r_packages/package-files.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Files</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/r_packages/documentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Documentation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/r_packages/tests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Tests</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/r_packages/errors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Error messages</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Reproducible Research</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/reproducible_research/git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Git &amp; GitHub</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/reproducible_research/containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Containers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Omics Analyses</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/omics_analyses/overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Quality Omics Analyses</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Gaiti Lab tutorial: Analysing single-cell data using Seurat</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">15.1</span> Introduction</a></li>
+  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview"><span class="header-section-number">15.2</span> Data overview</a></li>
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup"><span class="header-section-number">15.3</span> Setup</a></li>
+  <li><a href="#quality-control" id="toc-quality-control" class="nav-link" data-scroll-target="#quality-control"><span class="header-section-number">15.4</span> Quality control</a></li>
+  <li><a href="#cell-cycle-scoring-and-regression" id="toc-cell-cycle-scoring-and-regression" class="nav-link" data-scroll-target="#cell-cycle-scoring-and-regression"><span class="header-section-number">15.5</span> Cell cycle scoring and regression</a></li>
+  <li><a href="#integration" id="toc-integration" class="nav-link" data-scroll-target="#integration"><span class="header-section-number">15.6</span> Integration</a></li>
+  <li><a href="#clustering" id="toc-clustering" class="nav-link" data-scroll-target="#clustering"><span class="header-section-number">15.7</span> Clustering</a></li>
+  <li><a href="#cell-annotation" id="toc-cell-annotation" class="nav-link" data-scroll-target="#cell-annotation"><span class="header-section-number">15.8</span> Cell annotation</a>
+  <ul class="collapse">
+  <li><a href="#singler-annotation" id="toc-singler-annotation" class="nav-link" data-scroll-target="#singler-annotation"><span class="header-section-number">15.8.1</span> SingleR annotation</a></li>
+  <li><a href="#singlecellnet-annotation" id="toc-singlecellnet-annotation" class="nav-link" data-scroll-target="#singlecellnet-annotation"><span class="header-section-number">15.8.2</span> SingleCellNet annotation</a></li>
+  <li><a href="#sankey-network-plot" id="toc-sankey-network-plot" class="nav-link" data-scroll-target="#sankey-network-plot"><span class="header-section-number">15.8.3</span> Sankey network plot</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">15.9</span> Conclusion</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/GaitiLab/guides/edit/main/chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/GaitiLab/guides/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../chapters/omics_analyses/overview.html">Omics Analyses</a></li><li class="breadcrumb-item"><a href="../../../chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Gaiti Lab tutorial: Analysing single-cell data using Seurat</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Gaiti Lab tutorial: Analysing single-cell data using Seurat</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 1, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">15.1</span> Introduction</h2>
+<p>Seurat is a tool that combines various methods for quality control, analysis, and exploration of single-cell genomic data. Our lab is specifically interested in using Seurat as it works well with both of our main methodologies of single-cell and spatial transcriptomics. As a quick introduction, single-cell sequencing is a technique that allows researchers to examine the gene expression of individuals cells, as opposed to the traditional bulk methods that average the gene expression across a population of cells. This allows for a more detailed understanding of the heterogeneity within a sample, and can reveal insights into cell types, states, and functions that may be missed in bulk analyses.</p>
+<p>In this tutorial, we will focus on the analysis of single-cell RNA-seq (scRNA-seq) data using Seurat. The goal of this tutorial is to familiarize yourself with using Seurat and its standardised workflow. We will cover the following steps: quality control, normalisation, transformation &amp; integration, clustering, and cell annotation. This tutorial is designed to be interactive, and it is encouraged that you attempt to write your own code with the instructions given before looking at the provided code snippet. When you see <strong>INSTRUCTION:</strong>, it will be accompanied by a <code>Show</code> button that will reveal the solution code snippet.</p>
+</section>
+<section id="data-overview" class="level2" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="data-overview"><span class="header-section-number">15.2</span> Data overview</h2>
+<p>The pre-processed data used in this tutorial is only available <a href="https://universityhealthnetwork-my.sharepoint.com/:f:/r/personal/federico_gaiti_uhn_ca/Documents/GaitiLabShared/Dry%20Lab/seuratTutorialData/data?csf=1&amp;web=1&amp;e=og4MR3">here</a> through the shared Gaiti Lab OneDrive. Please download it and move it to the same folder as this tutorial/your own code. If you do not have access, please contact Dr.&nbsp;Federico Gaiti via Slack or email.</p>
+<p>The data is of scRNA-seq data from a study of hematopoietic bone marrow cells from mice at different stages of development (8 weeks and 2 years). The tutorial will focus on evaluating the transcriptomic differences between these two time points at single-cell resolution.</p>
+</section>
+<section id="setup" class="level2" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="setup"><span class="header-section-number">15.3</span> Setup</h2>
+<p>To begin, we will load the necessary libraries and set up the environment for our analysis. Please make sure you have the following packages installed: <code>Seurat</code>, <code>SeuratObject</code>, <code>Matrix</code>, <code>readr</code>, <code>dplyr</code>, <code>sctransform</code>, <code>usethis</code>, <code>stringr</code>, <code>networkD3</code>, <code>devtools</code>, <code>BiocManager</code> from CRAN, <code>DropletUtils</code>, <code>biomaRt</code>, <code>SingleR</code>, <code>celldex</code>, <code>scater</code> from Bioconductor, and <code>singleCellNet</code> from their Git repo. If you are running this tutorial on a Mac, please make sure that you have Xcode installed, as some of the packages require compilation. You can install Xcode from the App Store or by running <code>xcode-select --install</code> in the terminal.</p>
+<p>To make sure you have all the necessary packages installed, you can run the following code OR you can use the <a href="chapters/omics_analyses/seurat_sc_tutorial/Dockerfile">Dockerfile</a> provided to build the environment needed. We recommend to use the Dockerfile, as the manual R installation of the packages can result in errors depending on your system configuration.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install CRAN packages</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>cran_packages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Seurat"</span>, <span class="st">"SeuratObject"</span>, <span class="st">"Matrix"</span>, <span class="st">"readr"</span>, <span class="st">"dplyr"</span>, <span class="st">"sctransform"</span>, <span class="st">"usethis"</span>, <span class="st">"stringr"</span>, <span class="st">"networkD3"</span>, <span class="st">"BiocManager"</span>, <span class="st">"pak"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">setdiff</span>(cran_packages, <span class="fu">rownames</span>(<span class="fu">installed.packages</span>())))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Seurat)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SeuratObject)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Matrix)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sctransform)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(usethis)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(networkD3)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(BiocManager)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pak)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Install Bioconductor packages</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>bioc_packages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"DropletUtils"</span>, <span class="st">"biomaRt"</span>, <span class="st">"SingleR"</span>, <span class="st">"celldex"</span>, <span class="st">"scater"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>BiocManager<span class="sc">::</span><span class="fu">install</span>(<span class="fu">setdiff</span>(bioc_packages, <span class="fu">rownames</span>(<span class="fu">installed.packages</span>())))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DropletUtils)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(biomaRt)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SingleR)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(celldex)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scater)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Install SingleCellNet from GitHub</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="st">"singleCellNet"</span> <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>()) <span class="sc">==</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"pcahan1/singleCellNet"</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="st">"presto"</span> <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>()) <span class="sc">==</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">"immunogenomics/presto"</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(singleCellNet)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(presto)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>If you choose to use the Dockerfile, you can build the image by running the following command in the terminal. You can change the <code>-e</code> argument to set your own password for the RStudio server. You can access the RStudio server by going to <code>http://localhost:8787</code> in your web browser and logging in with the username <code>rstudio</code> and the password you set.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>docker build <span class="sc">-</span>t seurat<span class="sc">-</span>sc<span class="sc">-</span>tut .</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>docker run <span class="sc">--</span>name seurat<span class="sc">-</span>sc<span class="sc">-</span>tut <span class="sc">-</span>e PASSWORD<span class="ot">=</span>password <span class="sc">-</span>p <span class="dv">8787</span><span class="sc">:</span><span class="dv">8787</span> <span class="sc">-</span>v <span class="st">"$(pwd)"</span><span class="sc">:</span><span class="er">/</span>home<span class="sc">/</span>rstudio<span class="sc">/</span>projects seurat<span class="sc">-</span>sc<span class="sc">-</span>tut</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Now, please ensure you set the working directory to the folder where you have downloaded the data. You can do this by using the <code>setwd()</code> function in R.</p>
+<p>We will now read the data into R. The data is already created as a Seurat object. For more information on how to generate a Seurat object from a raw count matrix, you can refer to the documentation <a href="https://satijalab.github.io/seurat-object/reference/CreateSeuratObject.html">here</a>, or type in <code>?Seurat::CreateSeuratObject</code> and <code>?Seurat::Read10X</code> in the R console.</p>
+<p><strong>INSTRUCTION:</strong> Read in the objects from <code>data/seuratObjects</code> using <code>readRDS()</code> and assign them to the variables <code>tbm_control</code> and <code>tbm_aged</code>. The files are named <code>totalbm_control.rds</code> and <code>totalbm_aged.rds</code>, respectively. Since these objects are from a previous Seurat version, run <code>UpdateSeuratObject()</code> on them.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read in the Seurat objects</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>tbm_control <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/seuratObjects/totalbm_control.rds"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>tbm_aged <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/seuratObjects/totalbm_aged.rds"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>tbm_control <span class="ot">&lt;-</span> SeuratObject<span class="sc">::</span><span class="fu">UpdateSeuratObject</span>(tbm_control)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>tbm_aged <span class="ot">&lt;-</span> SeuratObject<span class="sc">::</span><span class="fu">UpdateSeuratObject</span>(tbm_aged)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Check the structure of the Seurat object using <code>head()</code> and <code>@</code> to view the first 5 rows of the various slots of the Seurat object. The two slots that are of particular interest are <code>@meta.data</code> and <code>@assays</code>. The <code>@meta.data</code> slot contains the metadata for each cell, while the <code>@assays</code> slot contains the data for each experiment type (ex. RNA, ADT, HTO).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tbm_control<span class="sc">@</span>meta.data, <span class="dv">5</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tbm_control<span class="sc">@</span>assays, <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="quality-control" class="level2" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="quality-control"><span class="header-section-number">15.4</span> Quality control</h2>
+<p>The standard pre-processing workflow in Seurat consists using a few QC metrics that are commonly used. These include:</p>
+<ul>
+<li>Number of unique genes detected in each cell
+<ul>
+<li>Low-quality cells will often have very few genes</li>
+<li>Cell doublets or multiplets may have an unusually high number of genes</li>
+</ul></li>
+<li>Total number of molecules detected within a cell
+<ul>
+<li>Low-quality cells will often have very few molecules</li>
+<li>Cell doublets or multiplets may have an unusually high number of molecules</li>
+</ul></li>
+<li>Percentage of reads that map to mitochondrial genes
+<ul>
+<li>High percentage (&gt;5-10%) of reads mapping to mitochondrial genes may indicate that the cell is stressed or dying</li>
+</ul></li>
+</ul>
+<p>You can read more about the standard pre-processing workflow in Seurat <a href="https://satijalab.org/seurat/articles/pbmc3k_tutorial#standard-pre-processing-workflow">here</a>.</p>
+<p>To visualise the distributions of these metrics, we can use violin plots. Let’s plot the distributions of the number of unique genes detected (nFeature_RNA), the total number of molecules detected (nCount_RNA), and the percentage of reads that map to mitochondrial genes (percent.mt) for both the control and aged samples.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>VlnPlot()</code> function to create violin plots for the three QC metrics: <code>nFeature_RNA</code>, <code>nCount_RNA</code>, and <code>pct_mito</code>. To do this, first assign a meaningful name to each object using the <code>Idents()</code> function. Then, you can merge the two objects together with <code>merge()</code>. Make sure to set the <code>add.cell.ids</code> argument to a vector of two strings that will be used to identify the two samples in the merged object. Finally, use the <code>VlnPlot()</code> function to create the violin plots for each QC metric.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rename the two objects</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>SeuratObject<span class="sc">::</span><span class="fu">Idents</span>(tbm_control) <span class="ot">&lt;-</span> <span class="st">"8_weeks"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>SeuratObject<span class="sc">::</span><span class="fu">Idents</span>(tbm_aged) <span class="ot">&lt;-</span> <span class="st">"2_years"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge the two datasets</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>tbm_merged_for_qc <span class="ot">&lt;-</span> <span class="fu">merge</span>(tbm_control, tbm_aged, <span class="at">add.cell.ids=</span><span class="fu">c</span>(<span class="st">"CTRL"</span>, <span class="st">"AGED"</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the violin plots</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">VlnPlot</span>(tbm_merged_for_qc, <span class="at">features=</span><span class="fu">c</span>(<span class="st">"nFeature_RNA"</span>, <span class="st">"nCount_RNA"</span>, <span class="st">"pct_mito"</span>), <span class="at">ncol=</span><span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can also use a scatter plot to visualise the relationship between the total number of molecules detected to the number of unique genes detected, as well as to the percentage of reads that map to mitochondrial genes. This can help us identify any potential outliers or trends in the data.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>FeatureScatter()</code> function to create scatter plots for the two relationships: <code>nCount_RNA</code> vs <code>nFeature_RNA</code> and <code>nCount_RNA</code> vs <code>pct_mito</code>. You can use the <code>plot1</code> and <code>plot2</code> variables to store the two plots, and then add them together with <code>+</code> to create a combined plot.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create scatter plots</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>plot1 <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FeatureScatter</span>(tbm_merged_for_qc, <span class="at">feature1 =</span> <span class="st">"nCount_RNA"</span>, <span class="at">feature2 =</span> <span class="st">"nFeature_RNA"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>plot2 <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FeatureScatter</span>(tbm_merged_for_qc, <span class="at">feature1 =</span> <span class="st">"nCount_RNA"</span>, <span class="at">feature2 =</span> <span class="st">"pct_mito"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine plots</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>plot1 <span class="sc">+</span> plot2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Using these plots, we can see that there are some cells with very low numbers of unique genes detected, as well as some cells with very high percentages of read mapping to mitochondrial genes. We will now go through the process of filtering out these low-quality cells from our dataset. The specific thresholds for filtering will depend on the characteristics of the dataset and the research question being addressed. For this tutorial, we will filter out the cells using the following thresholds:</p>
+<ul>
+<li>Standard deviation = σ, median = M</li>
+<li>Upper limit for <code>nFeature_RNA</code> and <code>nCount_RNA</code>: M + 3σ</li>
+<li>Lower limit for <code>nCount_RNA</code>: 1000</li>
+<li>Upper limit for <code>pct_mito</code>: 5%</li>
+</ul>
+<p><strong>INSTRUCTION:</strong> Use the <code>subset()</code> function to filter out the low-quality cells from each dataset individually (NOT the merged one) with the thresholds mentioned above. Keep in mind that you may have to calculate the median and standard deviation of the <code>nFeature_RNA</code> and <code>nCount_RNA</code> metrics before applying the filtering criteria. Then, merge the two filtered datasets together again using the <code>merge()</code> function. Make sure to set the <code>add.cell.ids</code> argument to a vector of two strings that will be used to identify the two samples in the merged object.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the upper limits for nFeature_RNA and nCount_RNA for both datasets</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>upperlimit_control_nFeature_RNA <span class="ot">&lt;-</span> <span class="fu">median</span>(tbm_control<span class="sc">$</span>nFeature_RNA) <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sd</span>(tbm_control<span class="sc">$</span>nFeature_RNA))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>upperlimit_control_nCount_RNA <span class="ot">&lt;-</span> <span class="fu">median</span>(tbm_control<span class="sc">$</span>nCount_RNA) <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sd</span>(tbm_control<span class="sc">$</span>nCount_RNA))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>upperlimit_aged_nFeature_RNA <span class="ot">&lt;-</span> <span class="fu">median</span>(tbm_aged<span class="sc">$</span>nFeature_RNA) <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sd</span>(tbm_aged<span class="sc">$</span>nFeature_RNA))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>upperlimit_aged_nCount_RNA <span class="ot">&lt;-</span> <span class="fu">median</span>(tbm_aged<span class="sc">$</span>nCount_RNA) <span class="sc">+</span> (<span class="dv">3</span> <span class="sc">*</span> <span class="fu">sd</span>(tbm_aged<span class="sc">$</span>nCount_RNA))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Subset</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>tbm_control <span class="ot">&lt;-</span> <span class="fu">subset</span>(tbm_control, <span class="at">subset =</span> nFeature_RNA <span class="sc">&lt;</span> upperlimit_control_nFeature_RNA <span class="sc">&amp;</span> nCount_RNA <span class="sc">&lt;</span> upperlimit_control_nCount_RNA <span class="sc">&amp;</span> nCount_RNA <span class="sc">&gt;</span> <span class="dv">1000</span> <span class="sc">&amp;</span> pct_mito <span class="sc">&lt;</span> <span class="dv">5</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>tbm_aged <span class="ot">&lt;-</span> <span class="fu">subset</span>(tbm_aged, <span class="at">subset =</span> nFeature_RNA <span class="sc">&lt;</span> upperlimit_aged_nFeature_RNA <span class="sc">&amp;</span> nCount_RNA <span class="sc">&lt;</span> upperlimit_aged_nCount_RNA <span class="sc">&amp;</span> nCount_RNA <span class="sc">&gt;</span> <span class="dv">1000</span> <span class="sc">&amp;</span> pct_mito <span class="sc">&lt;</span> <span class="dv">5</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> <span class="fu">merge</span>(tbm_control, <span class="at">y =</span> tbm_aged, <span class="at">add.cell.ids=</span><span class="fu">c</span>(<span class="st">"CTRL"</span>, <span class="st">"AGED"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>You can choose to re-run the violin and scatter plots to visualise the distributions of the QC metrics after filtering. This will allow you to see how the filtering has affected the data and whether any low-quality cells remain in the dataset. Moreover, further steps can be done here by normalising the data through <code>NormalizedData()</code>, which assumes that each cell originally contains the same number of RNA molecules, or <code>SCTransform()</code>, which does not use this assumption. Please adapt your future workflows depending on whether you require normalised data or not.</p>
+<p>For this tutorial, we will use <code>SCTransform()</code> to normalise the data for ease, as it combines several steps including normalisation, scaling, and variable feature selection into a single function. This will allow us to proceed with the analysis without having to perform these steps separately. By selecting <code>percent.mt</code> to regress, we can further ensure that all artifacts from the mitochondrial genes are removed from the data. Furthermore, this can help regress out effects to ensure that the data clusters by cell type rather than by sample, which will be important for our downstream analysis.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>SCTransform()</code> function to normalise the merged dataset. Make sure to set the <code>vars.to.regress</code> argument to <code>"percent.mt"</code> to regress out the effects of mitochondrial gene expression. You can also set the <code>verbose</code> argument to <code>FALSE</code> to suppress any messages during the normalisation process.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">SCTransform</span>(tbm_merged, <span class="at">vars.to.regress =</span> <span class="st">"pct_mito"</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Now, we have finished the canonical pre-processing workflow in Seurat. We have filtered out low-quality cells, normalised the data, and regressed out the effects of mitochondrial gene expression. Feel free to adapt this workflow to your own datasets and research questions.</p>
+</section>
+<section id="cell-cycle-scoring-and-regression" class="level2" data-number="15.5">
+<h2 data-number="15.5" class="anchored" data-anchor-id="cell-cycle-scoring-and-regression"><span class="header-section-number">15.5</span> Cell cycle scoring and regression</h2>
+<p>If your research question does not involve cell cycle analysis, it may be a good practice to regress out the effects of cell cycle genes from your dataset. This is because cell cycle genes can drive unwanted clustering in PCAs or UMAPs by separating by primarily S or G2/M instead of cell type. Further information about this topic can be found <a href="https://satijalab.org/seurat/articles/cell_cycle_vignette.html">here</a>.</p>
+<p>You can test for the presence of cell cycle effects in your dataset and decide whether or not you would like to do this step. This can be done by using the <code>CellCycleScoring()</code> function. This function will assign a score to each cell based on the expression of cell cycle genes, and will also assign a phase (G1, S, or G2/M) to each cell based on its score. You can then visualise whether the dataset clusters by cell cycle or not using a PCA.</p>
+<p><strong>INSTRUCTION:</strong> Load the cell cycle gene list from the <code>data/seurat_genes</code> folder. These files are named <code>mm_s_genes.tsv</code> and <code>mm_g2m_genes.tsv</code>, corresponding to their phases. Then, use the <code>CellCycleScoring()</code> function to assign cell cycle scores, using the gene list from the two files. Finally, use the <code>RunPCA()</code> function to run a PCA on the dataset using the row names of the merged Seurat object (gene names) as the features, and visualise the results using the <code>DimPlot()</code> function.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the cell cycle gene list</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>s_genes <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_tsv</span>(<span class="st">"data/seurat_genes/mm_s_genes.tsv"</span>, <span class="at">col_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>g2m_genes <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_tsv</span>(<span class="st">"data/seurat_genes/mm_g2m_genes.tsv"</span>, <span class="at">col_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign cell cycle scores</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">CellCycleScoring</span>(tbm_merged, <span class="at">s.features =</span> s_genes<span class="sc">$</span>X1, <span class="at">g2m.features =</span> g2m_genes<span class="sc">$</span>X1, <span class="at">set.ident =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Run and visualise PCA</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunPCA</span>(tbm_merged, <span class="at">features =</span> <span class="fu">rownames</span>(tbm_merged))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>In the PCA plot, we are not seeing any clear separation of cells by cell cycle phase. This suggests that cell cycle effects are not driving the clustering in this dataset, and we can proceed with the analysis without regressing out cell cycle genes. However, if you do see a clear separation of cells by cell cycle phase, it may be a good idea to regress out the effects of cell cycle genes using the <code>ScaleData()</code> function, using <code>S.Score</code> and <code>G2M.Score</code> as the <code>vars.to.regress</code>.</p>
+<p>Example code of how you would do this is shown here:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Regress out cell cycle effects</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">ScaleData</span>(tbm_merged, <span class="at">vars.to.regress =</span> <span class="fu">c</span>(<span class="st">"S.Score"</span>, <span class="st">"G2M.Score"</span>), <span class="at">features =</span> <span class="fu">rownames</span>(tbm_merged))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run and visualise PCA again</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunPCA</span>(tbm_merged, <span class="at">features =</span> <span class="fu">rownames</span>(tbm_merged))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="integration" class="level2" data-number="15.6">
+<h2 data-number="15.6" class="anchored" data-anchor-id="integration"><span class="header-section-number">15.6</span> Integration</h2>
+<p>Let’s now take a look at how to integrate the two datasets. Integration is a process that allows us to combine multiple datasets into a single dataset, in our case, the control and aged datasets. This is important because it allows us to jointly identify cell subpopulations across datasets, and to compare how each group of cells differs across conditions. This process is particularly relevant to datasets that you expect to share cell types, but may have been generated using different technologies or experimental conditions, but it is recommended to check whether integration is necessary regardless.</p>
+<p>First, we will visualise the data without integration to see how the two datasets cluster together. From this result, we can decide whether to run integration or not. Since we have already ran <code>SCTransform()</code> on the merged dataset and reduced using <code>RunPCA()</code>, no further normalization is required. We will run a UMAP to visualise how cells are clustering.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>RunUMAP()</code> function to run a UMAP on the merged dataset using the first 30 principal components from the PCA. Then, use the <code>DimPlot()</code> function to visualise the UMAP, grouping by <code>orig.ident</code> and <code>seurat_clusters</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Split dataset by their experimental group</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>tbm_merged[[<span class="st">"RNA"</span>]] <span class="ot">&lt;-</span> <span class="fu">split</span>(tbm_merged[[<span class="st">"RNA"</span>]], <span class="at">f =</span> tbm_merged<span class="sc">$</span>orig.ident)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Find neighbors and clusters</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindNeighbors</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">reduction =</span> <span class="st">"pca"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindClusters</span>(tbm_merged, <span class="at">resolution =</span> <span class="dv">2</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Run UMAP and visualise</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunUMAP</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">reduction =</span> <span class="st">"pca"</span>, <span class="at">reduction.name =</span> <span class="st">"umap.unintegrated"</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"umap.unintegrated"</span>, <span class="at">group.by =</span> <span class="fu">c</span>(<span class="st">"orig.ident"</span>, <span class="st">"seurat_clusters"</span>))</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Unmerge the dataset</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>tbm_merged[[<span class="st">"RNA"</span>]] <span class="ot">&lt;-</span> SeuratObject<span class="sc">::</span><span class="fu">JoinLayers</span>(tbm_merged[[<span class="st">"RNA"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>In this UMAP, we can see that the two datasets are actually clustering together, suggesting that integration may not be necessary. However, if you do see a clear separation of cells by stimulation, it may be a good idea to run integration using the <code>IntegrateLayers()</code> function. This will allow us to identify shared cell populations across datasets, and to compare how each group of cells differs across conditions.</p>
+<p>Example code of how you would do this is shown here:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Integrate the layers back</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">IntegrateLayers</span>(tbm_merged, <span class="at">method =</span> CCAIntegration, <span class="at">orig.reduction =</span> <span class="st">"pca"</span>, <span class="at">new.reduction =</span> <span class="st">"integrated.cca"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>tbm_merged[[<span class="st">"RNA"</span>]] <span class="ot">&lt;-</span> SeuratObject<span class="sc">::</span><span class="fu">JoinLayers</span>(tbm_merged[[<span class="st">"RNA"</span>]])</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindNeighbors</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">reduction =</span> <span class="st">"integrated.cca"</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindClusters</span>(tbm_merged, <span class="at">resolution =</span> <span class="dv">2</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunUMAP</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">reduction =</span> <span class="st">"integrated.cca"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"umap.integrated.cca"</span>, <span class="at">group.by =</span> <span class="fu">c</span>(<span class="st">"orig.ident"</span>, <span class="st">"seurat_clusters"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Previously in Seurat v4, integration was done using the <code>FindIntegrationAnchors()</code> and <code>IntegrateData()</code> functions. However, in Seurat v5, these functions have been deprecated and replaced with the <code>IntegrateLayers()</code> function. The new function is more efficient and allows for more flexibility in integrating multiple datasets. For more information on the differences between the two methods, please refer to the Seurat v5 documentation <a href="https://satijalab.org/seurat/articles/seurat5_integration">here</a>.</p>
+</section>
+<section id="clustering" class="level2" data-number="15.7">
+<h2 data-number="15.7" class="anchored" data-anchor-id="clustering"><span class="header-section-number">15.7</span> Clustering</h2>
+<p>While the previous sections have covered the basics of clustering, we will now go into more detail on how to perform clustering in Seurat. Clustering is a process that allows us to group cells together based on their gene expression profile, and visualised using unsupervised dimensionality reduction techniques such as UMAP or t-SNE. Between the two, UMAP is generally preferred as it provides a balance between preserving local and global structures, and is faster to compute. However, t-SNE can be useful for visualising high-dimensional data in a lower-dimensional space, and can be used to identify clusters that may not be apparent in UMAP. The choice of which method to use will depend on the specific characteristics of the dataset and the research question being addressed.</p>
+<p>For this tutorial, we will focus on setting the UMAP parameters to emphasise local structure, as we anticipate that small clusters of rare cell populations in the bone marrow will be easier to identify with local structure retained.</p>
+<p>We previously ran <code>RunPCA()</code> on the merged dataset, which is a necessary step before running UMAP since Seurat clusters cells based on their PCA scores. However, choosing how many principal components to use for clustering can be a challenging task. One way to determine the optimal number of principal components is to use an elbow plot, which ranks principal components based on the percentage of variance explained by each one.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>ElbowPlot()</code> function to create an elbow plot for the merged dataset for the first 50 principal components.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">ElbowPlot</span>(tbm_merged, <span class="at">ndims =</span> <span class="dv">50</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>From this plot, it seems like we can observe an ‘elbow’ at around PC10-30, suggesting that we can use the first 30 principal components for clustering. However, it is important to note that the choice of how many principal components to use within this range will depend on the specific characteristics of the dataset and the research question being addressed. It is suggested that users err on the higher side of this range, as it is better to include more principal components than to exclude potentially important information.</p>
+<p>Now, we can run UMAP and t-SNE on the merged dataset using the first 30 principal components. Let’s start by using the parameters <code>n.neighbors = 50</code> and <code>min.dist = 0.5</code> for UMAP. For t-SNE, we will use the default parameters.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>RunUMAP()</code> function to run a UMAP on the merged dataset using the first 30 principal components. Then, use the <code>FindNeighbors()</code> and <code>FindClusters()</code> functions to find neighbors and clusters in the dataset. Finally, use the <code>RunTSNE()</code> function to run a t-SNE on the merged dataset using the first 30 principal components. You can visualise both UMAP and t-SNE using the <code>DimPlot()</code> function.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># UMAP</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunUMAP</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">n.neighbors =</span> <span class="dv">50</span>, <span class="at">min.dist =</span> <span class="fl">0.5</span>, <span class="at">reduction =</span> <span class="st">"pca"</span>, <span class="at">reduction.name =</span> <span class="st">"umap"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># t-SNE</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindNeighbors</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">k.param =</span> <span class="dv">20</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindClusters</span>(tbm_merged, <span class="at">resolution =</span> <span class="fl">0.1</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunTSNE</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"tsne"</span>) <span class="sc">+</span> Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"umap"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can change the parameters of the UMAP to gain greater resolution of the local structure. However, this will come at the cost of losing some global structure. For example, we can set both <code>n.neighbors</code> and <code>min.dist</code> to lower values to emphasise local structure. Try it out for yourself and see how the UMAP changes. You can also try changing the <code>k.param</code> parameter in the <code>FindNeighbors()</code> function, and the <code>resolution</code> in <code>FindClusters()</code> for t-SNE and see how it affects the local structure.</p>
+<p><strong>INSTRUCTION:</strong> Rerun <code>RunUMAP()</code> using the first 30 principal components with <code>n.neighbors = 10</code> and <code>min.dist = 0.01</code>. Then rerun <code>FindNeighbors()</code> with <code>k.param = 5</code>, <code>FindClusters()</code> with <code>resolution = 1</code>, and <code>RunTSNE()</code> using the first 30 principal components. Display the t-SNE and UMAP plots side by side using <code>DimPlot()</code> and compare them with the previous plots. These commands replace the existing UMAP, t-SNE, and cluster assignments in <code>tbm_merged</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># UMAP</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunUMAP</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">n.neighbors =</span> <span class="dv">10</span>, <span class="at">min.dist =</span> <span class="fl">0.01</span>, <span class="at">reduction =</span> <span class="st">"pca"</span>, <span class="at">reduction.name =</span> <span class="st">"umap"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># t-SNE</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindNeighbors</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>, <span class="at">k.param =</span> <span class="dv">5</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindClusters</span>(tbm_merged, <span class="at">resolution =</span> <span class="dv">1</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>tbm_merged <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">RunTSNE</span>(tbm_merged, <span class="at">dims =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"tsne"</span>) <span class="sc">+</span> Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"umap"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can observe that with these changed parameters, both UMAP and t-SNE are encouraged to find smaller clusters of cells, which may be useful for identifying rare cell populations.</p>
+<p>Another downstream analysis that can be performed is to run differential expression analysis to identify positive and negative gene markers of each cluster. The <code>FindAllMarkers()</code> function automates this process for all clusters. Let’s run this function on the merged dataset to identify the top 10 positive and negative gene markers for each cluster.</p>
+<p><strong>INSTRUCTION:</strong> Use the <code>FindAllMarkers()</code> function to identify gene markers for each cluster in the merged dataset, with the parameter <code>min.pct</code> set to 0.1. If you have not installed the <code>presto</code> package, it may take a while to run this function. Then, use the following parameters to filter out for the top 5 positive gene markers for each cluster: <code>p_val_adj &lt; 0.05</code>. You can use the <code>dplyr</code> package to filter and arrange the results.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find positive and negative gene markers for each cluster</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>tbm_merged_markers <span class="ot">&lt;-</span> Seurat<span class="sc">::</span><span class="fu">FindAllMarkers</span>(tbm_merged, <span class="at">min.pct =</span> <span class="fl">0.1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(cluster)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># View the top 5 positive and negative gene markers for each cluster</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>tbm_merged_markers_top5 <span class="ot">&lt;-</span> tbm_merged_markers <span class="sc">%&gt;%</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(p_val_adj <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(<span class="fu">desc</span>(avg_log2FC)) <span class="sc">%&gt;%</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(cluster) <span class="sc">%&gt;%</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Using these features, we can visualise the expression patterns of the gene markers across the UMAP clusters. Let’s use the top 5 gene markers from cluster 0 as an example.</p>
+<p><strong>INSTRUCTION:</strong> Starting with <code>tbm_merged_markers_top5</code>, use <code>filter()</code> to select the rows for cluster 0 and <code>pull(gene)</code> to extract the gene names. Save them as <code>top5_cluster0</code>, then use <code>FeaturePlot()</code> to visualise their expression on the UMAP.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get the top gene markers for cluster 0</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>top5_cluster0 <span class="ot">&lt;-</span> tbm_merged_markers_top5 <span class="sc">%&gt;%</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(cluster <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">pull</span>(gene)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise the expression patterns of the top 5 gene markers for cluster 0</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">FeaturePlot</span>(tbm_merged, <span class="at">features =</span> top5_cluster0, <span class="at">reduction =</span> <span class="st">"umap"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can see that these gene markers are specially expressed in cluster 0, suggesting that they may be useful for identifying the cell type of this cluster. We can repeat this process for the other clusters to identify their gene markers and visualise their expression patterns.</p>
+</section>
+<section id="cell-annotation" class="level2" data-number="15.8">
+<h2 data-number="15.8" class="anchored" data-anchor-id="cell-annotation"><span class="header-section-number">15.8</span> Cell annotation</h2>
+<p>There are lots of annotation methods available for scRNA-seq data, broadly characterisable by their approach: statistical/correlation or machine learning. In this tutorial, we will try out two widely adopted methods: <a href="https://www.nature.com/articles/s41590-018-0276-y">SingleR</a> and <a href="https://www.sciencedirect.com/science/article/pii/S2405471219301991?via%3Dihub">SingleCellNet</a>. SingleR is a statistical method that uses correlation to assign cell types based on reference datasets, while SingleCellNet is a machine learning method that uses a random forest classifier to assign cell types based on training datasets. Note that there are other popular methods available, such as CellTypist, which uses a logistic regression model to assign cell types based on reference datasets. Again, the choice of which method to use will depend on the specific characteristics of the dataset and the research question being addressed.</p>
+<p>The overall goal for this section is to find cell type annotations for the clusters identified in the previous section, and to visualise them on the UMAP.</p>
+<section id="singler-annotation" class="level3" data-number="15.8.1">
+<h3 data-number="15.8.1" class="anchored" data-anchor-id="singler-annotation"><span class="header-section-number">15.8.1</span> SingleR annotation</h3>
+<p>SingleR uses a Spearman correlation coefficient to assign cell types based on reference datasets. When using it, there are a number of statistical tests that can be employed to identify differential expression between the query and reference datasets, such as the Wilcoxon rank-sum test, the t-test, and the likelihood ratio test. The choice of which test to use will depend on the specific characteristics of the dataset and the research question being addressed. For this tutorial, we will use the Wilcoxon rank-sum test, as it is generally favoured for its higher accuracy and sensitivity for rare cell types, with its speed being its main drawback.</p>
+<p><strong>INSTRUCTION:</strong> Load the ImmGen reference dataset using <code>celldex::ImmGenData()</code> and save it as <code>immgen_ref</code>. Run <code>SingleR()</code> using the RNA expression matrix from <code>tbm_merged</code> as the test data, <code>immgen_ref</code> as the reference, and <code>immgen_ref$label.main</code> as the reference labels. Set <code>assay.type.test = 1</code> and <code>de.method = "wilcox"</code>, then save the output as <code>singler_prediction</code>. Display the classification scores using <code>plotScoreHeatmap()</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the ImmGen reference dataset</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>immgen_ref <span class="ot">&lt;-</span> celldex<span class="sc">::</span><span class="fu">ImmGenData</span>()</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run SingleR on the merged dataset using the ImmGen reference dataset</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>singler_prediction <span class="ot">&lt;-</span> SingleR<span class="sc">::</span><span class="fu">SingleR</span>(<span class="at">test =</span> Seurat<span class="sc">::</span><span class="fu">GetAssayData</span>(tbm_merged, <span class="at">assay =</span> <span class="st">"RNA"</span>),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">ref =</span> immgen_ref,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">assay.type.test =</span> <span class="dv">1</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">labels =</span> immgen_ref<span class="sc">$</span>label.main,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">de.method =</span> <span class="st">"wilcox"</span>)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise the scores between the query cells and the reference cell types</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>SingleR<span class="sc">::</span><span class="fu">plotScoreHeatmap</span>(singler_prediction)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>This heatmap shows the correlation scores between the query cells and the reference cell types. The higher the score, the more likely the query cell belongs to that reference cell type. Lower scores indicate that the cell type is more ambiguous, possibly due to lower coverage or noise. To interpret this, think of the columns as the query cells, where each colour represents the cell type SingleR has assigned to it. The rows represent the reference cell types, as shown by the labels to the right of the heatmap. The colour of each cell in the heatmap represents the correlation score between the query cell and the reference cell type, with darker colours indicating higher scores.</p>
+<p>We can then assign the predicted cell types to the Seurat object and visualise them on the UMAP.</p>
+<p><strong>INSTRUCTION:</strong> Add <code>singler_prediction$labels</code> to the metadata of tbm_merged in a column named <code>singler_immgen</code>. Then use <code>DimPlot()</code> to display the UMAP grouped by this column, setting <code>label = TRUE</code> and <code>repel = TRUE</code> to make the cell type labels easier to read.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign the predicted cell types to the Seurat object</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>tbm_merged<span class="sc">$</span>singler_immgen <span class="ot">&lt;-</span> singler_prediction<span class="sc">$</span>labels</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise the predicted cell types on the UMAP</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">reduction =</span> <span class="st">"umap"</span>, <span class="at">group.by =</span> <span class="fu">c</span>(<span class="st">"singler_immgen"</span>), <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">repel =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="singlecellnet-annotation" class="level3" data-number="15.8.2">
+<h3 data-number="15.8.2" class="anchored" data-anchor-id="singlecellnet-annotation"><span class="header-section-number">15.8.2</span> SingleCellNet annotation</h3>
+<p>Instead of statistical tests to assign cell types, SingleCellNet uses a random forest classifier to assign cell types based on expression values of matched gene pairs across the query and reference datasets. To do this, we will train and validate the model and apply it to our query dataset.</p>
+<p><strong>INSTRUCTION:</strong> Extract the <code>counts</code> layer from the SCT assay of <code>tbm_merged</code>, convert it to a matrix using <code>as.matrix()</code>, and save it as <code>query_set</code>. Then use <code>utils_loadObject()</code> to load the reference expression matrix and metadata from the two files below. Save these objects as <code>training_matrix</code> and <code>training_metadata</code>, respectively.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get the expression matrix from the Seurat object</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>query_set <span class="ot">&lt;-</span> SeuratObject<span class="sc">::</span><span class="fu">GetAssayData</span>(tbm_merged, <span class="at">assay =</span> <span class="st">"SCT"</span>, <span class="at">layer =</span> <span class="st">"counts"</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the training data and metadata</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>training_data <span class="ot">&lt;-</span> <span class="st">"data/singlecellnet/sampTab_TM_053018_exp_matrix.rda"</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>training_metadata <span class="ot">&lt;-</span> <span class="st">"data/singlecellnet/sampTab_TM_053018_metadata.rda"</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>training_matrix <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">utils_loadObject</span>(training_data)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>training_metadata <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">utils_loadObject</span>(training_metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The classifier needs genes that are present in both datasets. We will subset the reference and query matrices so that they contain the same genes in the same order.</p>
+<p><strong>INSTRUCTION:</strong> Use <code>intersect()</code> to identify the shared gene names between <code>training_matrix</code> and <code>query_set</code>, and save them as <code>common_genes</code>. Subset both matrices using this vector. Save the subsetted reference matrix as <code>training_set</code> and keep the subsetted query matrix as <code>query_set</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the common genes between the training and query datasets</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>common_genes <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">rownames</span>(training_matrix), <span class="fu">rownames</span>(query_set))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Subset the training and query datasets to only include the common genes</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>query_set <span class="ot">&lt;-</span> query_set[common_genes, ]</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>training_set <span class="ot">&lt;-</span> training_matrix[common_genes, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Next, we will divide the reference cells into training and testing groups. Keeping the testing cells separate allows us to evaluate the classifier using cells it has not seen during training.</p>
+<p><strong>INSTRUCTION:</strong> Use <code>splitCommon()</code> with <code>training_metadata</code>, <code>ncells = 50</code>, and <code>dLevel = "newAnn"</code> to divide the reference cells into training and testing groups. Extract the first returned metadata table as <code>sample_training</code> and the second as <code>sample_testing</code>. Use the row names of these tables to select the corresponding columns from <code>training_set</code>, saving the expression matrices as <code>training_data</code> and <code>testing_data</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Split the training dataset into a training and testing set</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>sample_table <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">splitCommon</span>(<span class="at">sampTab =</span> training_metadata, <span class="at">ncells =</span> <span class="dv">50</span>, <span class="at">dLevel =</span> <span class="st">"newAnn"</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract the training cells and their expression data</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>sample_training <span class="ot">&lt;-</span> sample_table[[<span class="dv">1</span>]]</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>training_data <span class="ot">&lt;-</span> training_set[, <span class="fu">row.names</span>(sample_training)]</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract the testing cells and their expression data</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>sample_testing <span class="ot">&lt;-</span> sample_table[[<span class="dv">2</span>]]</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>testing_data <span class="ot">&lt;-</span> training_set[, <span class="fu">row.names</span>(sample_testing)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Use <code>scn_train()</code> to train the classifier with <code>sample_training</code> as the metadata and <code>training_data</code> as the expression matrix. Specify <code>"newAnn"</code> as the cell type label column and <code>"cell"</code> as the cell identifier column. Set <code>nTopGenes = 10</code>, <code>nRand = 70</code>, <code>nTrees = 1000</code>, and <code>nTopGenePairs = 25</code>. Save the result as <code>model</code>. This step may take some time to run.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Train the random forest model using the training dataset</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">scn_train</span>(<span class="at">stTrain =</span> sample_training, <span class="at">expTrain =</span> training_data,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">nTopGenes =</span> <span class="dv">10</span>, <span class="at">nRand =</span> <span class="dv">70</span>, <span class="at">nTrees =</span> <span class="dv">1000</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">nTopGenePairs =</span> <span class="dv">25</span>, <span class="at">dLevel =</span> <span class="st">"newAnn"</span>, <span class="at">colName_samp =</span> <span class="st">"cell"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We will now evaluate the classifier using the held-out testing cells, whose reference cell types are already known.</p>
+<p><strong>INSTRUCTION:</strong> Use <code>scn_predict()</code> to apply <code>model$cnProc</code> to <code>testing_data</code>, setting <code>nrand = 50</code>, and save the scores as <code>model_eval</code>. Then use <code>assess_comm()</code> to compare the predictions with the known labels. Supply <code>sample_testing</code> as both metadata tables, <code>"cell"</code> as the cell identifier column, and <code>"newAnn"</code> as both cell type label columns. Save the assessment as <code>heldout_assessment</code> and visualise the precision–recall curves using <code>plot_PRs()</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluate the model using the testing dataset</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>model_eval <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">scn_predict</span>(model<span class="sc">$</span>cnProc, testing_data, <span class="at">nrand =</span> <span class="dv">50</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Assess the model performance using a held-out testing dataset</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>heldout_assessment <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">assess_comm</span>(<span class="at">ct_scores =</span> model_eval,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">stTrain =</span> sample_testing,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">stQuery =</span> sample_testing,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">dLevelSID =</span> <span class="st">"cell"</span>,</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">classTrain =</span> <span class="st">"newAnn"</span>,</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">classQuery =</span> <span class="st">"newAnn"</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>singleCellNet<span class="sc">::</span><span class="fu">plot_PRs</span>(heldout_assessment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can see from the precision-recall curve that the model is performing well, with a high precision and recall for most cell types except for erthyrocytes and ‘rand’. We can tell because the AU-PRC (area under the precision-recall curve) is close to 1 for most cell types, indicating that the model is able to correctly identify true positives while minimising false positives.</p>
+<p>Now that we’ve created the random forest model and validated it, we can apply it to our query dataset to assign cell types. We can then visualise the predicted cell types on a heatmap and on UMAP.</p>
+<p><strong>INSTRUCTION:</strong> Apply the trained classifier to <code>query_set</code> using <code>scn_predict()</code>, passing <code>model$cnProc</code> as the classifier and setting <code>nrand = 50</code>. Save the classification scores as <code>tbm_predictions</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply the model to the query dataset to predict cell types</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>tbm_predictions <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">scn_predict</span>(model<span class="sc">$</span>cnProc, query_set, <span class="at">nrand =</span> <span class="dv">50</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Use <code>assign_cate()</code> to convert the classification scores into cell type assignments. Select the first <code>nrow(tbm_merged@meta.data)</code> columns of <code>tbm_predictions</code> to exclude the added random profiles. Supply <code>tbm_merged@meta.data</code> as the metadata, set <code>cThresh = 0.5</code>, and save the result as <code>tbm_predict_results</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>tbm_predict_results <span class="ot">&lt;-</span> singleCellNet<span class="sc">::</span><span class="fu">assign_cate</span>(<span class="at">classRes =</span> tbm_predictions[, <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(tbm_merged<span class="sc">@</span>meta.data)],</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">sampTab =</span> tbm_merged<span class="sc">@</span>meta.data,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">cThresh =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can inspect the classification scores in a heatmap to see how strongly each query cell matches the reference cell types.</p>
+<p>INSTRUCTION: Extract the predicted categories into a vector named <code>tbm_predict_celltypes</code> and name its entries using the row names of <code>tbm_merged@meta.data</code>. Append 50 entries with the value <code>"rand"</code>, named rand_1 through rand_50, to match the random profiles added during prediction. Use <code>sc_hmClass()</code> to plot <code>tbm_predictions</code> with this label vector, setting <code>max = 5000</code>, <code>isBig = TRUE</code>, <code>cCol = FALSE</code>, and <code>font = 8</code>. Wrap the plotting call in <code>print()</code> so it displays when knitting.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>tbm_predict_celltypes <span class="ot">&lt;-</span> <span class="fu">as.vector</span>(tbm_predict_results<span class="sc">$</span>category)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tbm_predict_celltypes) <span class="ot">&lt;-</span> <span class="fu">rownames</span>(tbm_merged<span class="sc">@</span>meta.data)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>grpRand <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="st">"rand"</span>, <span class="dv">50</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(grpRand) <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"rand_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, <span class="at">sep =</span> <span class="st">''</span>)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>tbm_predict_celltypes <span class="ot">&lt;-</span> <span class="fu">append</span>(tbm_predict_celltypes, grpRand)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(singleCellNet<span class="sc">::</span><span class="fu">sc_hmClass</span>(tbm_predictions, tbm_predict_celltypes,</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>                                <span class="at">max =</span> <span class="dv">5000</span>, <span class="at">isBig =</span> <span class="cn">TRUE</span>, <span class="at">cCol =</span> <span class="cn">FALSE</span>, <span class="at">font =</span> <span class="dv">8</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can see from the heatmap that the model is able to assign cell-types with high confidence again. We can visualise both of the annotation methods together to verify that they are consistent with each other on the UMAP.</p>
+<p><strong>INSTRUCTION:</strong> Add <code>tbm_predict_results$category</code> to the metadata of <code>tbm_merged</code> in a column named <code>singlecellnet</code>. Use <code>DimPlot()</code> to create two labelled UMAP plots: one grouped by <code>singlecellnet</code> and one grouped by <code>singler_immgen</code>. Display them side by side using <code>+</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign the predicted cell types from SingleCellNet to the Seurat object</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>tbm_merged<span class="sc">$</span>singlecellnet <span class="ot">&lt;-</span> tbm_predict_results<span class="sc">$</span>category</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise the predicted cell types from both methods on the UMAP</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">group.by =</span> <span class="fu">c</span>(<span class="st">"singlecellnet"</span>), <span class="at">reduction =</span> <span class="st">"umap"</span>, <span class="at">label =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  Seurat<span class="sc">::</span><span class="fu">DimPlot</span>(tbm_merged, <span class="at">group.by =</span> <span class="fu">c</span>(<span class="st">"singler_immgen"</span>), <span class="at">reduction =</span> <span class="st">"umap"</span>, <span class="at">label =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We can see that the two annotation methods are slightly different, as the SingleR approach assigns more specific cell types, while the SingleCellNet approach assigns more generally. To compare the two methods, we can use a Sankey diagram to visualise the concordance between the two methods.</p>
+</section>
+<section id="sankey-network-plot" class="level3" data-number="15.8.3">
+<h3 data-number="15.8.3" class="anchored" data-anchor-id="sankey-network-plot"><span class="header-section-number">15.8.3</span> Sankey network plot</h3>
+<p>Using the Sankey plot, we can assess which cell types are concordant between the two methods, and which cell types are discordant. This can help us identify which cell types are more confidently assigned, and which cell types may require further investigation.</p>
+<p><strong>INSTRUCTION:</strong> Create a data frame named <code>cell_matches</code> containing the SingleR and SingleCellNet annotations for each cell. Then add a column named <code>match</code> that combines the two labels with <code>"-&gt;"</code> between them, so that each pair of annotations can be counted together.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a data frame with the cell type assignments from both methods</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>cell_matches <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">singler_immgen =</span> tbm_merged<span class="sc">$</span>singler_immgen,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>                           <span class="at">singlecellnet =</span> tbm_merged<span class="sc">$</span>singlecellnet)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a new column that combines the two cell type assignments into a single string</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>cell_matches<span class="sc">$</span>match <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">paste</span>(cell_matches<span class="sc">$</span>singler_immgen, <span class="st">"-&gt;"</span>,</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>                                   cell_matches<span class="sc">$</span>singlecellnet, <span class="at">sep=</span><span class="st">""</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Group <code>cell_matches</code> by the <code>match</code> column and use <code>summarise()</code> with <code>n()</code> to count the cells assigned to each annotation pair. Save the result as <code>cell_match_groupings</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Group the data frame by the combined cell type assignments and count the number of cells in each group</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>cell_match_groupings <span class="ot">&lt;-</span> cell_matches <span class="sc">%&gt;%</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(match) <span class="sc">%&gt;%</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">counts =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Create a links table named <code>stream_frame</code>. Split the annotation pairs at <code>"-&gt;"</code> using <code>str_split_fixed()</code>, placing the SingleR labels in source and the SingleCellNet labels in target. Use <code>str_trim()</code> to remove surrounding spaces and store the cell counts in value. Each row will represent one connection in the Sankey diagram.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a data frame for the Sankey plot</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>stream_frame <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">source =</span> <span class="fu">str_trim</span>(<span class="fu">str_split_fixed</span>(cell_match_groupings<span class="sc">$</span>match, <span class="st">"-&gt;"</span>, <span class="dv">2</span>)[,<span class="dv">1</span>]),</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>                           <span class="at">target =</span> <span class="fu">str_trim</span>(<span class="fu">str_split_fixed</span>(cell_match_groupings<span class="sc">$</span>match, <span class="st">"-&gt;"</span>, <span class="dv">2</span>)[,<span class="dv">2</span>]),</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>                           <span class="at">value =</span> cell_match_groupings<span class="sc">$</span>counts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>INSTRUCTION:</strong> Create a <code>nodes</code> table containing the labels from each annotation method. Keep the SingleR and SingleCellNet nodes separate, even when they have identical names. Then use <code>match()</code> to assign each source and target its node index. Subtract 1 because <code>networkD3</code> uses indices starting at 0. Finally, use <code>sankeyNetwork()</code> to draw the diagram, with link widths determined by <code>value</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>nodes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="fu">as.character</span>(stream_frame<span class="sc">$</span>source), <span class="fu">as.character</span>(stream_frame<span class="sc">$</span>target))</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>                    <span class="sc">%&gt;%</span> <span class="fu">unique</span>())</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>stream_frame<span class="sc">$</span>IDsource <span class="ot">&lt;-</span> <span class="fu">match</span>(stream_frame<span class="sc">$</span>source, nodes<span class="sc">$</span>name) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>stream_frame<span class="sc">$</span>IDtarget <span class="ot">&lt;-</span> <span class="fu">match</span>(stream_frame<span class="sc">$</span>target, nodes<span class="sc">$</span>name) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the Sankey plot</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>networkD3<span class="sc">::</span><span class="fu">sankeyNetwork</span>(<span class="at">Links =</span> stream_frame, <span class="at">Nodes =</span> nodes,</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>                          <span class="at">Source =</span> <span class="st">"IDsource"</span>, <span class="at">Target =</span> <span class="st">"IDtarget"</span>,</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>                          <span class="at">Value =</span> <span class="st">"value"</span>, <span class="at">NodeID =</span> <span class="st">"name"</span>,</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>                          <span class="at">sinksRight=</span><span class="cn">FALSE</span>, <span class="at">fontSize=</span><span class="dv">12</span>, <span class="at">nodeWidth=</span><span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>You can hover over each cell type to see where cells are being assigned to. From this, we can see that the two methods are largely concordant, with some discordance in the assignment of certain cell types. For example, the “B cells” from the SingleR approach largely correspond to “B cell” and “late pro-B cell” from the SingleCellNet approach. On the other hand, the “Macrophages” from the SingleR approach appear to correspond to multiple cell types from the SingleCellNet approach, suggesting that further investigation may be required to determine the true identity of these cells. Overall, this Sankey plot provides a useful visualisation of the concordance between the two annotation methods, and can help guide further analysis and interpretation of the data.</p>
+</section>
+</section>
+<section id="conclusion" class="level2" data-number="15.9">
+<h2 data-number="15.9" class="anchored" data-anchor-id="conclusion"><span class="header-section-number">15.9</span> Conclusion</h2>
+<p>Thanks for following along with the tutorial! You should now understand the following:</p>
+<ul>
+<li>Understand the main steps of a Seurat workflow for analysing single-cell RNA-seq data.</li>
+<li>Inspect Seurat objects and access their gene expression data and cell metadata.</li>
+<li>Assess cell quality using QC plots and filter cells using dataset-specific thresholds.</li>
+<li>Normalise expression data using SCTransform() and assess whether cell cycle regression is needed.</li>
+<li>Evaluate whether datasets require integration before downstream analysis.</li>
+<li>Use PCA to select dimensions for neighbour detection, clustering, and visualisation.</li>
+<li>Explore how clustering and UMAP parameters affect the identification and display of cell populations.</li>
+<li>Identify cluster marker genes and visualise their expression.</li>
+<li>Annotate cells using SingleR and train, validate, and apply a SingleCellNet classifier.</li>
+<li>Compare annotation methods using UMAPs and a Sankey diagram, and identify assignments that need further investigation.</li>
+</ul>
+<p>If you have any feedback or if you notice anything that needs a fix, please message Jeremy on Slack!</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../../chapters/omics_analyses/overview.html" class="pagination-link" aria-label="Quality Omics Analyses">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Quality Omics Analyses</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/GaitiLab/guides/edit/main/chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/GaitiLab/guides/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

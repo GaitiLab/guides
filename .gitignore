@@ -8,3 +8,7 @@ _book
 /.quarto/
 
 **/*.quarto_ipynb
+
+
+.DS_Store
+*.sif
