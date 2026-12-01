@@ -11,10 +11,14 @@ book:
   chapters:
   - index.qmd
 
+  - part: Setup
+    chapters:
+      - chapters/setup/comp_bio_stack.qmd
+      - chapters/setup/setup_vs_code.qmd
+
   - part: Files & Directories
     chapters:
       - chapters/files_and_directories/files.qmd
-
 
   - part: Coding in R
     chapters:
@@ -35,7 +39,7 @@ book:
     - chapters/reproducible_research/git.qmd
     - chapters/reproducible_research/containers.qmd
 
-  - part: "Omics Analyses"
+  - part: Omics Analyses
     chapters:
     - chapters/omics_analyses/overview.qmd
     - chapters/omics_analyses/seurat_sc_tutorial/seurat_sc_tutorial.qmd
